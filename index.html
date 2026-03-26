@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ScaleForce AI — لوحة التحكم</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0B3D91;--blue:#1A56C4;--mid:#378ADD;--light:#E6F1FB;
+  --white:#fff;--off:#F4F7FC;--dark:#0A1628;--gray:#6B7A99;
+  --green:#27500A;--green-l:#EAF3DE;--amber:#633806;--amber-l:#FAEEDA;
+  --red:#791F1F;--red-l:#FCEBEB;--border:rgba(26,86,196,0.12);
+  --shadow:0 4px 24px rgba(11,61,145,0.10);
+}
+body{font-family:'Cairo',sans-serif;background:var(--off);color:var(--dark);min-height:100vh;display:flex}
+
+/* ── Sidebar ── */
+.sidebar{width:240px;background:var(--navy);min-height:100vh;display:flex;flex-direction:column;flex-shrink:0;position:fixed;right:0;top:0;bottom:0;z-index:100;transition:transform 0.3s}
+.sidebar-logo{padding:24px 20px;border-bottom:1px solid rgba(255,255,255,0.1)}
+.logo-row{display:flex;align-items:center;gap:10px}
+.logo-icon{width:36px;height:36px;background:rgba(255,255,255,0.15);border-radius:9px;display:flex;align-items:center;justify-content:center}
+.logo-icon svg{width:20px;height:20px}
+.logo-text{font-size:18px;font-weight:800;color:#fff;letter-spacing:-0.3px}
+.logo-text span{color:var(--mid)}
+.sidebar-nav{flex:1;padding:16px 12px;display:flex;flex-direction:column;gap:4px}
+.nav-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;cursor:pointer;font-size:14px;font-weight:500;color:rgba(255,255,255,0.65);transition:all 0.2s;border:none;background:none;width:100%;text-align:right}
+.nav-item:hover{background:rgba(255,255,255,0.08);color:#fff}
+.nav-item.active{background:rgba(255,255,255,0.15);color:#fff}
+.nav-item .icon{font-size:18px;flex-shrink:0}
+.sidebar-footer{padding:16px;border-top:1px solid rgba(255,255,255,0.1)}
+.ai-badge{background:rgba(55,138,221,0.2);border:1px solid rgba(55,138,221,0.3);border-radius:8px;padding:10px 12px;font-size:12px;color:rgba(255,255,255,0.7);text-align:center}
+
+/* ── Main ── */
+.main{margin-right:240px;flex:1;min-height:100vh;display:flex;flex-direction:column}
+.topbar{background:var(--white);border-bottom:1px solid var(--border);padding:0 28px;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.page-title{font-size:20px;font-weight:700;color:var(--navy)}
+.topbar-actions{display:flex;align-items:center;gap:12px}
+.btn{padding:9px 18px;border-radius:8px;font-family:'Cairo',sans-serif;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all 0.2s;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-primary:hover{background:var(--navy);transform:translateY(-1px)}
+.btn-outline{background:transparent;color:var(--blue);border:1.5px solid var(--blue)}
+.btn-outline:hover{background:var(--light)}
+.btn-sm{padding:6px 14px;font-size:12px}
+.btn-danger{background:var(--red-l);color:var(--red)}
+.btn-green{background:var(--green-l);color:var(--green)}
+.content{padding:28px;flex:1}
+
+/* ── Sections ── */
+.section{display:none}
+.section.active{display:block}
+
+/* ── Stats ── */
+.stats-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-bottom:28px}
+.stat-card{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:8px}
+.stat-label{font-size:12px;color:var(--gray);font-weight:500}
+.stat-val{font-size:28px;font-weight:800;color:var(--navy)}
+.stat-card.s-blue{border-top:3px solid var(--blue)}
+.stat-card.s-green{border-top:3px solid #27500A}
+.stat-card.s-amber{border-top:3px solid #854F0B}
+.stat-card.s-red{border-top:3px solid var(--red)}
+.stat-card.s-purple{border-top:3px solid #534AB7}
+
+/* ── Cards ── */
+.card{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:24px;margin-bottom:20px}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.card-title{font-size:16px;font-weight:700;color:var(--navy)}
+
+/* ── Table ── */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{background:var(--off);padding:10px 14px;text-align:right;font-weight:600;color:var(--gray);font-size:12px;letter-spacing:0.3px;white-space:nowrap}
+tbody tr{border-bottom:1px solid var(--border);transition:background 0.15s}
+tbody tr:hover{background:var(--off)}
+tbody td{padding:12px 14px;color:var(--dark)}
+.badge{display:inline-block;font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px}
+.b-new{background:#E6F1FB;color:#0C447C}
+.b-active{background:var(--green-l);color:var(--green)}
+.b-meeting{background:#EEEDFE;color:#3C3489}
+.b-proposal{background:var(--amber-l);color:var(--amber)}
+.b-done{background:var(--green-l);color:var(--green)}
+.b-rejected{background:var(--red-l);color:var(--red)}
+.b-draft{background:var(--amber-l);color:var(--amber)}
+.b-published{background:var(--green-l);color:var(--green)}
+
+/* ── Forms ── */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-group.full{grid-column:1/-1}
+label{font-size:13px;font-weight:500;color:var(--navy)}
+input,select,textarea{padding:10px 14px;border:1.5px solid var(--border);border-radius:8px;font-family:'Cairo',sans-serif;font-size:13px;color:var(--dark);background:var(--off);outline:none;transition:border-color 0.2s;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(26,86,196,0.08)}
+textarea{resize:vertical;min-height:80px}
+
+/* ── AI Panel ── */
+.ai-panel{background:linear-gradient(135deg,var(--navy),#1A56C4);border-radius:14px;padding:24px;color:#fff;margin-bottom:20px}
+.ai-panel h3{font-size:16px;font-weight:700;margin-bottom:6px}
+.ai-panel p{font-size:13px;color:rgba(255,255,255,0.7);margin-bottom:16px}
+.ai-output{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:10px;padding:16px;font-size:13px;line-height:1.8;min-height:80px;white-space:pre-wrap;direction:rtl;text-align:right}
+.ai-loading{display:none;text-align:center;padding:20px;color:rgba(255,255,255,0.7)}
+.spinner{display:inline-block;width:24px;height:24px;border:3px solid rgba(255,255,255,0.2);border-top-color:#fff;border-radius:50%;animation:spin 0.8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── Chat ── */
+.chat-container{display:flex;flex-direction:column;height:500px}
+.chat-messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;background:var(--off);border-radius:10px;margin-bottom:12px}
+.msg{max-width:75%;padding:12px 16px;border-radius:12px;font-size:13px;line-height:1.7}
+.msg-user{background:var(--blue);color:#fff;align-self:flex-start;border-bottom-left-radius:4px}
+.msg-ai{background:#fff;color:var(--dark);align-self:flex-end;border-bottom-right-radius:4px;border:1px solid var(--border)}
+.chat-input-row{display:flex;gap:10px}
+.chat-input-row input{flex:1}
+
+/* ── Modal ── */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:200;align-items:center;justify-content:center}
+.modal-bg.open{display:flex}
+.modal{background:#fff;border-radius:16px;padding:28px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.modal-title{font-size:18px;font-weight:700;color:var(--navy)}
+.modal-close{background:none;border:none;font-size:22px;cursor:pointer;color:var(--gray);line-height:1}
+
+/* ── Grid Layout for AI Tools ── */
+.ai-tools-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.tool-card{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:20px}
+.tool-card h4{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:4px;display:flex;align-items:center;gap:8px}
+.tool-card p{font-size:12px;color:var(--gray);margin-bottom:14px}
+.tool-output{background:var(--off);border-radius:8px;padding:12px;font-size:12px;line-height:1.8;min-height:60px;white-space:pre-wrap;direction:rtl;margin-top:12px;display:none;border:1px solid var(--border)}
+.copy-btn{background:var(--light);color:var(--blue);border:none;border-radius:6px;padding:4px 10px;font-size:11px;cursor:pointer;font-family:'Cairo',sans-serif;margin-top:6px}
+
+/* ── Responsive ── */
+@media(max-width:900px){
+  .sidebar{transform:translateX(100%)}
+  .main{margin-right:0}
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+  .ai-tools-grid{grid-template-columns:1fr}
+  .form-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-row">
+      <div class="logo-icon">
+        <svg viewBox="0 0 20 20" fill="none">
+          <path d="M7 14Q7 9 10 8Q13 7 13 4.5Q13 3 11.5 2.5" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M7 14Q7 16.5 10 17Q13 17.5 13 15" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+          <line x1="10.3" y1="15.8" x2="10.3" y2="2.5" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+          <polyline points="7.5,6.5 10.3,2.5 13,6.5" fill="none" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="logo-text">Scale<span>Force</span></div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <button class="nav-item active" onclick="showSection('dashboard')"><span class="icon">📊</span>Dashboard</button>
+    <button class="nav-item" onclick="showSection('leads')"><span class="icon">🎯</span>الليدز</button>
+    <button class="nav-item" onclick="showSection('clients')"><span class="icon">👥</span>العملاء</button>
+    <button class="nav-item" onclick="showSection('content')"><span class="icon">📝</span>المحتوى</button>
+    <button class="nav-item" onclick="showSection('ai-tools')"><span class="icon">🤖</span>أدوات AI</button>
+    <button class="nav-item" onclick="showSection('chat')"><span class="icon">💬</span>AI Assistant</button>
+    <button class="nav-item" onclick="showSection('reports')"><span class="icon">📈</span>التقارير</button>
+    <button class="nav-item" onclick="showSection('proposals')"><span class="icon">📄</span>عروض الأسعار</button>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="ai-badge">🤖 مدعوم بـ Claude AI<br>مجاني بالكامل</div>
+  </div>
+</aside>
+
+<!-- Main -->
+<main class="main">
+  <header class="topbar">
+    <div class="page-title" id="pageTitle">Dashboard</div>
+    <div class="topbar-actions">
+      <span style="font-size:13px;color:var(--gray)">مرحباً، Mongy 👋</span>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="section active" id="sec-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card s-blue"><div class="stat-label">إجمالي الليدز</div><div class="stat-val" id="stat-leads">—</div></div>
+        <div class="stat-card s-green"><div class="stat-label">العملاء الحاليين</div><div class="stat-val" id="stat-clients">—</div></div>
+        <div class="stat-card s-amber"><div class="stat-label">الإيراد الشهري (ج)</div><div class="stat-val" id="stat-revenue">—</div></div>
+        <div class="stat-card s-red"><div class="stat-label">ليدز جديدة</div><div class="stat-val" id="stat-new-leads">—</div></div>
+        <div class="stat-card s-purple"><div class="stat-label">محتوى معلق</div><div class="stat-val" id="stat-content">—</div></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">⚡ إجراءات سريعة</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <button class="btn btn-primary" onclick="showSection('leads');openModal('modal-lead')">➕ إضافة ليد جديد</button>
+            <button class="btn btn-outline" onclick="showSection('clients');openModal('modal-client')">👤 إضافة عميل</button>
+            <button class="btn btn-outline" onclick="showSection('ai-tools')">🤖 توليد محتوى بـ AI</button>
+            <button class="btn btn-outline" onclick="showSection('proposals')">📄 إنشاء عرض سعر</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🎯 Workflow اليوم</div>
+          </div>
+          <div style="font-size:13px;color:var(--gray);line-height:2.2">
+            <div>1️⃣ راجع الليدز الجديدة</div>
+            <div>2️⃣ ابعت رسائل متابعة</div>
+            <div>3️⃣ جهّز محتوى الأسبوع</div>
+            <div>4️⃣ تحقق من تقارير العملاء</div>
+            <div>5️⃣ أرسل عروض الأسعار المعلقة</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEADS -->
+    <div class="section" id="sec-leads">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🎯 الليدز والعملاء المحتملين</div>
+          <button class="btn btn-primary btn-sm" onclick="openModal('modal-lead')">➕ إضافة ليد</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>الاسم</th><th>الشركة</th><th>النوع</th><th>المصدر</th>
+              <th>الحالة</th><th>التاريخ</th><th>إجراءات</th>
+            </tr></thead>
+            <tbody id="leads-table"><tr><td colspan="7" style="text-align:center;color:var(--gray);padding:30px">جاري التحميل...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- AI Lead Message Generator -->
+      <div class="ai-panel">
+        <h3>🤖 توليد رسالة ليد بالذكاء الاصطناعي</h3>
+        <p>أدخل بيانات الليد وسيولد AI رسالة واتساب مخصصة فوراً</p>
+        <div class="form-grid" style="margin-bottom:14px">
+          <div class="form-group">
+            <label style="color:rgba(255,255,255,0.8)">اسم الشركة</label>
+            <input id="ai-lead-company" placeholder="مثال: Decorativa Group" style="background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.2);color:#fff">
+          </div>
+          <div class="form-group">
+            <label style="color:rgba(255,255,255,0.8)">نوع النشاط</label>
+            <input id="ai-lead-type" placeholder="مثال: ديكور وتشطيبات" style="background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.2);color:#fff">
+          </div>
+          <div class="form-group">
+            <label style="color:rgba(255,255,255,0.8)">المشاكل الملاحظة</label>
+            <input id="ai-lead-problems" placeholder="مثال: مفيش فيديوهات، engagement ضعيف" style="background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.2);color:#fff">
+          </div>
+          <div class="form-group">
+            <label style="color:rgba(255,255,255,0.8)">منصة التواصل</label>
+            <select id="ai-lead-platform" style="background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.2);color:#fff">
+              <option>واتساب</option><option>فيسبوك</option><option>إنستغرام</option><option>لينكدإن</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary" onclick="generateLeadMessage()">🤖 توليد الرسالة</button>
+        <div class="ai-loading" id="lead-loading"><div class="spinner"></div><br>AI يكتب الرسالة...</div>
+        <div class="ai-output" id="lead-output" style="display:none;margin-top:14px"></div>
+        <button class="copy-btn" id="lead-copy" style="display:none;margin-top:8px" onclick="copyText('lead-output')">📋 نسخ الرسالة</button>
+      </div>
+    </div>
+
+    <!-- CLIENTS -->
+    <div class="section" id="sec-clients">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">👥 العملاء الحاليين</div>
+          <button class="btn btn-primary btn-sm" onclick="openModal('modal-client')">➕ إضافة عميل</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>الاسم</th><th>الشركة</th><th>الخدمة</th><th>القيمة (ج)</th>
+              <th>الحالة</th><th>تاريخ البدء</th><th>إجراءات</th>
+            </tr></thead>
+            <tbody id="clients-table"><tr><td colspan="7" style="text-align:center;color:var(--gray);padding:30px">جاري التحميل...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="section" id="sec-content">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📝 المحتوى المجدول</div>
+          <button class="btn btn-primary btn-sm" onclick="openModal('modal-content')">➕ إضافة محتوى</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr>
+              <th>الموضوع</th><th>النوع</th><th>المنصة</th><th>الكابشن</th>
+              <th>الحالة</th><th>التاريخ</th>
+            </tr></thead>
+            <tbody id="content-table"><tr><td colspan="6" style="text-align:center;color:var(--gray);padding:30px">جاري التحميل...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI TOOLS -->
+    <div class="section" id="sec-ai-tools">
+      <div class="ai-tools-grid">
+
+        <!-- Content Plan -->
+        <div class="tool-card">
+          <h4>📅 خطة محتوى شهرية</h4>
+          <p>أدخل بيانات العميل وAI يولد 20 فكرة منشور جاهزة</p>
+          <div class="form-group"><label>اسم العميل</label><input id="cp-client" placeholder="Decorativa Group"></div>
+          <div class="form-group" style="margin-top:10px"><label>المجال</label><input id="cp-industry" placeholder="ديكور وتشطيبات"></div>
+          <div class="form-group" style="margin-top:10px"><label>المنصات</label><input id="cp-platforms" placeholder="فيسبوك، إنستغرام"></div>
+          <div class="form-group" style="margin-top:10px"><label>الشهر</label><input id="cp-month" placeholder="أبريل 2026"></div>
+          <button class="btn btn-primary btn-sm" style="margin-top:12px;width:100%" onclick="generateContentPlan()">🤖 توليد الخطة</button>
+          <div class="tool-output" id="cp-output"></div>
+          <button class="copy-btn" id="cp-copy" style="display:none" onclick="copyText('cp-output')">📋 نسخ</button>
+        </div>
+
+        <!-- Caption Generator -->
+        <div class="tool-card">
+          <h4>✍️ كاتب الكابشن</h4>
+          <p>ولّد كابشن احترافي مع هاشتاجات في ثوانٍ</p>
+          <div class="form-group"><label>العميل / المجال</label><input id="cap-client" placeholder="مطعم / ديكور / ..."></div>
+          <div class="form-group" style="margin-top:10px"><label>نوع المنشور</label>
+            <select id="cap-type"><option>Before/After</option><option>نصيحة تعليمية</option><option>عرض / خصم</option><option>مشروع منجز</option><option>Review عميل</option></select>
+          </div>
+          <div class="form-group" style="margin-top:10px"><label>الموضوع</label><input id="cap-topic" placeholder="وصف الموضوع بالتفصيل"></div>
+          <div class="form-group" style="margin-top:10px"><label>المنصة</label>
+            <select id="cap-platform"><option>فيسبوك</option><option>إنستغرام</option><option>لينكدإن</option></select>
+          </div>
+          <button class="btn btn-primary btn-sm" style="margin-top:12px;width:100%" onclick="generateCaption()">🤖 توليد الكابشن</button>
+          <div class="tool-output" id="cap-output"></div>
+          <button class="copy-btn" id="cap-copy" style="display:none" onclick="copyText('cap-output')">📋 نسخ</button>
+        </div>
+
+        <!-- Performance Report -->
+        <div class="tool-card">
+          <h4>📈 تقرير الأداء الشهري</h4>
+          <p>أدخل الأرقام وAI يكتب التقرير الاحترافي</p>
+          <div class="form-grid">
+            <div class="form-group"><label>العميل</label><input id="rp-client" placeholder="اسم العميل"></div>
+            <div class="form-group"><label>الشهر</label><input id="rp-month" placeholder="مارس 2026"></div>
+            <div class="form-group"><label>Reach</label><input id="rp-reach" placeholder="5000" type="number"></div>
+            <div class="form-group"><label>Engagement %</label><input id="rp-engagement" placeholder="4.5" type="number"></div>
+            <div class="form-group"><label>متابعين جدد</label><input id="rp-followers" placeholder="120" type="number"></div>
+            <div class="form-group"><label>ليدز جديدة</label><input id="rp-leads" placeholder="8" type="number"></div>
+          </div>
+          <button class="btn btn-primary btn-sm" style="margin-top:12px;width:100%" onclick="generateReport()">🤖 توليد التقرير</button>
+          <div class="tool-output" id="rp-output"></div>
+          <button class="copy-btn" id="rp-copy" style="display:none" onclick="copyText('rp-output')">📋 نسخ</button>
+        </div>
+
+        <!-- Proposal Generator -->
+        <div class="tool-card">
+          <h4>📄 مولّد عروض الأسعار</h4>
+          <p>عرض سعر مخصص ومحترف في ثوانٍ</p>
+          <div class="form-group"><label>اسم العميل</label><input id="pr-client" placeholder="Ahmed Mohamed"></div>
+          <div class="form-group" style="margin-top:10px"><label>اسم الشركة</label><input id="pr-company" placeholder="Decorativa Group"></div>
+          <div class="form-group" style="margin-top:10px"><label>المجال</label><input id="pr-industry" placeholder="ديكور وتشطيبات"></div>
+          <div class="form-group" style="margin-top:10px"><label>المشاكل</label><input id="pr-problems" placeholder="مفيش استراتيجية، engagement ضعيف"></div>
+          <div class="form-group" style="margin-top:10px"><label>الخدمة</label>
+            <select id="pr-service">
+              <option value="social">Social Media (7,500 ج/شهر)</option>
+              <option value="marketing">Marketing Strategy (4,500 ج)</option>
+              <option value="business">Business Management (6,600 ج/شهر)</option>
+              <option value="website">Website (12,000 ج)</option>
+              <option value="bundle">Bundle الكامل (26,600 ج)</option>
+            </select>
+          </div>
+          <button class="btn btn-primary btn-sm" style="margin-top:12px;width:100%" onclick="generateProposal()">🤖 توليد العرض</button>
+          <div class="tool-output" id="pr-output"></div>
+          <button class="copy-btn" id="pr-copy" style="display:none" onclick="copyText('pr-output')">📋 نسخ</button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- AI CHAT -->
+    <div class="section" id="sec-chat">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">💬 AI Assistant — مساعدك الذكي</div>
+          <span style="font-size:12px;color:var(--gray)">مدعوم بـ Claude AI</span>
+        </div>
+        <div class="chat-container">
+          <div class="chat-messages" id="chat-messages">
+            <div class="msg msg-ai">مرحباً يا Mongy! 👋 أنا مساعدك الذكي في ScaleForce. أقدر أساعدك في: توليد محتوى، تحليل عملاء، كتابة رسائل، أفكار تسويقية، وأي حاجة تانية. اسألني!</div>
+          </div>
+          <div class="chat-input-row">
+            <button class="btn btn-primary" onclick="sendChat()">إرسال</button>
+            <input id="chat-input" placeholder="اكتب سؤالك هنا..." onkeydown="if(event.key==='Enter')sendChat()">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REPORTS -->
+    <div class="section" id="sec-reports">
+      <div class="card">
+        <div class="card-header"><div class="card-title">📈 توليد تقارير الأداء</div></div>
+        <p style="color:var(--gray);font-size:13px;margin-bottom:20px">استخدم أداة AI لتوليد تقارير الأداء من قسم "أدوات AI"</p>
+        <button class="btn btn-primary" onclick="showSection('ai-tools')">🤖 اذهب لأدوات AI</button>
+      </div>
+    </div>
+
+    <!-- PROPOSALS -->
+    <div class="section" id="sec-proposals">
+      <div class="card">
+        <div class="card-header"><div class="card-title">📄 عروض الأسعار</div></div>
+        <p style="color:var(--gray);font-size:13px;margin-bottom:20px">استخدم مولّد عروض الأسعار في قسم "أدوات AI"</p>
+        <button class="btn btn-primary" onclick="showSection('ai-tools')">🤖 اذهب لأدوات AI</button>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</main>
+
+<!-- MODALS -->
+
+<!-- Add Lead Modal -->
+<div class="modal-bg" id="modal-lead">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">➕ إضافة ليد جديد</div>
+      <button class="modal-close" onclick="closeModal('modal-lead')">×</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>الاسم *</label><input id="l-name" placeholder="اسم الشخص"></div>
+      <div class="form-group"><label>اسم الشركة *</label><input id="l-company" placeholder="اسم الشركة"></div>
+      <div class="form-group"><label>نوع النشاط</label><input id="l-type" placeholder="ديكور / مطعم / ..."></div>
+      <div class="form-group"><label>رقم الواتساب</label><input id="l-phone" placeholder="+20 1XX XXX XXXX"></div>
+      <div class="form-group"><label>الإيميل</label><input id="l-email" type="email" placeholder="email@example.com"></div>
+      <div class="form-group"><label>المصدر</label>
+        <select id="l-source"><option>واتساب</option><option>فيسبوك</option><option>إنستغرام</option><option>لينكدإن</option><option>إحالة</option><option>أخرى</option></select>
+      </div>
+      <div class="form-group full"><label>ملاحظات</label><textarea id="l-notes" placeholder="أي ملاحظات مهمة..."></textarea></div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:20px;justify-content:flex-end">
+      <button class="btn btn-outline" onclick="closeModal('modal-lead')">إلغاء</button>
+      <button class="btn btn-primary" onclick="addLead()">حفظ الليد</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Client Modal -->
+<div class="modal-bg" id="modal-client">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">👤 إضافة عميل جديد</div>
+      <button class="modal-close" onclick="closeModal('modal-client')">×</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>الاسم *</label><input id="c-name" placeholder="اسم الشخص"></div>
+      <div class="form-group"><label>الشركة *</label><input id="c-company" placeholder="اسم الشركة"></div>
+      <div class="form-group"><label>نوع النشاط</label><input id="c-type" placeholder="المجال"></div>
+      <div class="form-group"><label>الواتساب</label><input id="c-phone" placeholder="+20 1XX XXX XXXX"></div>
+      <div class="form-group"><label>الخدمة</label>
+        <select id="c-service">
+          <option value="Social Media">Social Media (7,500 ج)</option>
+          <option value="Marketing Strategy">Marketing Strategy (4,500 ج)</option>
+          <option value="Business Management">Business Management (6,600 ج)</option>
+          <option value="Website">Website (12,000 ج)</option>
+          <option value="Bundle">Bundle الكامل (26,600 ج)</option>
+        </select>
+      </div>
+      <div class="form-group"><label>القيمة الشهرية (ج)</label><input id="c-value" type="number" placeholder="7500"></div>
+      <div class="form-group"><label>تاريخ البدء</label><input id="c-start" type="date"></div>
+      <div class="form-group full"><label>ملاحظات</label><textarea id="c-notes" placeholder="..."></textarea></div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:20px;justify-content:flex-end">
+      <button class="btn btn-outline" onclick="closeModal('modal-client')">إلغاء</button>
+      <button class="btn btn-primary" onclick="addClient()">حفظ العميل</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Content Modal -->
+<div class="modal-bg" id="modal-content">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">📝 إضافة محتوى</div>
+      <button class="modal-close" onclick="closeModal('modal-content')">×</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>المنصة</label>
+        <select id="ct-platform"><option>فيسبوك</option><option>إنستغرام</option><option>لينكدإن</option><option>تيك توك</option></select>
+      </div>
+      <div class="form-group"><label>نوع المحتوى</label>
+        <select id="ct-type"><option>صورة</option><option>Reel</option><option>كاروسيل</option><option>فيديو</option><option>Story</option></select>
+      </div>
+      <div class="form-group full"><label>الموضوع *</label><input id="ct-topic" placeholder="موضوع المنشور"></div>
+      <div class="form-group full"><label>الكابشن</label><textarea id="ct-caption" placeholder="اكتب الكابشن هنا..."></textarea></div>
+      <div class="form-group full"><label>الهاشتاجات</label><input id="ct-hashtags" placeholder="#ديكور #تشطيبات ..."></div>
+      <div class="form-group"><label>تاريخ النشر</label><input id="ct-date" type="date"></div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:20px;justify-content:flex-end">
+      <button class="btn btn-outline" onclick="closeModal('modal-content')">إلغاء</button>
+      <button class="btn btn-primary" onclick="addContent()">حفظ المحتوى</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = '';
+
+// ── Navigation ────────────────────────────────
+const titles = {
+  dashboard:'Dashboard',leads:'الليدز',clients:'العملاء',
+  content:'المحتوى','ai-tools':'أدوات AI',chat:'AI Assistant',
+  reports:'التقارير',proposals:'عروض الأسعار'
+};
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  document.querySelector(`[onclick="showSection('${id}')"]`).classList.add('active');
+  document.getElementById('pageTitle').textContent = titles[id] || id;
+  if (id === 'dashboard') loadStats();
+  if (id === 'leads') loadLeads();
+  if (id === 'clients') loadClients();
+  if (id === 'content') loadContent();
+}
+
+// ── Modal ─────────────────────────────────────
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-bg').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+// ── Stats ─────────────────────────────────────
+async function loadStats() {
+  try {
+    const r = await fetch(API + '/api/stats');
+    const d = await r.json();
+    document.getElementById('stat-leads').textContent = d.total_leads || 0;
+    document.getElementById('stat-clients').textContent = d.total_clients || 0;
+    document.getElementById('stat-revenue').textContent = (d.monthly_revenue || 0).toLocaleString();
+    document.getElementById('stat-new-leads').textContent = d.new_leads || 0;
+    document.getElementById('stat-content').textContent = d.pending_content || 0;
+  } catch(e) { console.error(e); }
+}
+
+// ── Leads ─────────────────────────────────────
+const statusMap = { new:'b-new', contacted:'b-meeting', meeting:'b-meeting', proposal:'b-proposal', client:'b-active', rejected:'b-rejected' };
+const statusAr = { new:'جديد', contacted:'تم التواصل', meeting:'ميتينج محدد', proposal:'عرض أرسل', client:'عميل', rejected:'مرفوض' };
+
+async function loadLeads() {
+  const r = await fetch(API + '/api/leads');
+  const leads = await r.json();
+  const tb = document.getElementById('leads-table');
+  if (!leads.length) { tb.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--gray);padding:30px">لا يوجد ليدز بعد</td></tr>'; return; }
+  tb.innerHTML = leads.map(l => `
+    <tr>
+      <td><strong>${l.name}</strong></td>
+      <td>${l.company || '—'}</td>
+      <td>${l.type || '—'}</td>
+      <td>${l.source || '—'}</td>
+      <td><span class="badge ${statusMap[l.status] || 'b-new'}">${statusAr[l.status] || l.status}</span></td>
+      <td>${l.created_at?.split('T')[0] || '—'}</td>
+      <td>
+        <select onchange="updateLeadStatus(${l.id},this.value)" style="font-size:11px;padding:4px 8px;border-radius:6px">
+          ${Object.entries(statusAr).map(([v,t]) => `<option value="${v}" ${l.status===v?'selected':''}>${t}</option>`).join('')}
+        </select>
+        <button class="btn btn-danger btn-sm" style="margin-right:6px" onclick="deleteLead(${l.id})">🗑️</button>
+      </td>
+    </tr>`).join('');
+}
+
+async function addLead() {
+  const data = {
+    name: document.getElementById('l-name').value,
+    company: document.getElementById('l-company').value,
+    type: document.getElementById('l-type').value,
+    phone: document.getElementById('l-phone').value,
+    email: document.getElementById('l-email').value,
+    source: document.getElementById('l-source').value,
+    notes: document.getElementById('l-notes').value
+  };
+  if (!data.name || !data.company) return alert('الاسم والشركة مطلوبين');
+  await fetch(API + '/api/leads', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data) });
+  closeModal('modal-lead');
+  ['l-name','l-company','l-type','l-phone','l-email','l-notes'].forEach(id => document.getElementById(id).value='');
+  loadLeads();
+  loadStats();
+}
+
+async function updateLeadStatus(id, status) {
+  await fetch(API + '/api/leads/' + id, { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ status }) });
+  loadLeads();
+}
+
+async function deleteLead(id) {
+  if (!confirm('حذف الليد؟')) return;
+  await fetch(API + '/api/leads/' + id, { method:'DELETE' });
+  loadLeads(); loadStats();
+}
+
+// ── Clients ───────────────────────────────────
+async function loadClients() {
+  const r = await fetch(API + '/api/clients');
+  const clients = await r.json();
+  const tb = document.getElementById('clients-table');
+  if (!clients.length) { tb.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--gray);padding:30px">لا يوجد عملاء بعد</td></tr>'; return; }
+  tb.innerHTML = clients.map(c => `
+    <tr>
+      <td><strong>${c.name}</strong></td>
+      <td>${c.company || '—'}</td>
+      <td>${c.service || '—'}</td>
+      <td><strong style="color:var(--green)">${(c.value||0).toLocaleString()} ج</strong></td>
+      <td><span class="badge b-active">نشط</span></td>
+      <td>${c.start_date || '—'}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="deleteClient(${c.id})">🗑️</button></td>
+    </tr>`).join('');
+}
+
+async function addClient() {
+  const data = {
+    name: document.getElementById('c-name').value,
+    company: document.getElementById('c-company').value,
+    type: document.getElementById('c-type').value,
+    phone: document.getElementById('c-phone').value,
+    service: document.getElementById('c-service').value,
+    value: document.getElementById('c-value').value,
+    start_date: document.getElementById('c-start').value,
+    notes: document.getElementById('c-notes').value
+  };
+  if (!data.name || !data.company) return alert('الاسم والشركة مطلوبين');
+  await fetch(API + '/api/clients', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data) });
+  closeModal('modal-client');
+  loadClients(); loadStats();
+}
+
+async function deleteClient(id) {
+  if (!confirm('حذف العميل؟')) return;
+  await fetch(API + '/api/clients/' + id, { method:'DELETE' });
+  loadClients(); loadStats();
+}
+
+// ── Content ───────────────────────────────────
+async function loadContent() {
+  const r = await fetch(API + '/api/content');
+  const items = await r.json();
+  const tb = document.getElementById('content-table');
+  if (!items.length) { tb.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--gray);padding:30px">لا يوجد محتوى بعد</td></tr>'; return; }
+  tb.innerHTML = items.map(i => `
+    <tr>
+      <td><strong>${i.topic}</strong></td>
+      <td>${i.type || '—'}</td>
+      <td>${i.platform || '—'}</td>
+      <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${i.caption || '—'}</td>
+      <td><span class="badge ${i.status==='published'?'b-published':'b-draft'}">${i.status==='published'?'منشور':'مسودة'}</span></td>
+      <td>${i.scheduled_date || '—'}</td>
+    </tr>`).join('');
+}
+
+async function addContent() {
+  const data = {
+    platform: document.getElementById('ct-platform').value,
+    type: document.getElementById('ct-type').value,
+    topic: document.getElementById('ct-topic').value,
+    caption: document.getElementById('ct-caption').value,
+    hashtags: document.getElementById('ct-hashtags').value,
+    scheduled_date: document.getElementById('ct-date').value
+  };
+  if (!data.topic) return alert('الموضوع مطلوب');
+  await fetch(API + '/api/content', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data) });
+  closeModal('modal-content');
+  loadContent(); loadStats();
+}
+
+// ── AI Functions ──────────────────────────────
+function showLoading(id, show) {
+  document.getElementById(id).style.display = show ? 'block' : 'none';
+}
+function showOutput(outputId, copyId, text) {
+  const el = document.getElementById(outputId);
+  el.textContent = text;
+  el.style.display = 'block';
+  document.getElementById(copyId).style.display = 'inline-block';
+}
+function copyText(id) {
+  navigator.clipboard.writeText(document.getElementById(id).textContent);
+  event.target.textContent = '✅ تم النسخ!';
+  setTimeout(() => event.target.textContent = '📋 نسخ', 2000);
+}
+
+async function generateLeadMessage() {
+  const data = {
+    company: document.getElementById('ai-lead-company').value,
+    type: document.getElementById('ai-lead-type').value,
+    problems: document.getElementById('ai-lead-problems').value,
+    platform: document.getElementById('ai-lead-platform').value
+  };
+  if (!data.company) return alert('ادخل اسم الشركة');
+  showLoading('lead-loading', true);
+  document.getElementById('lead-output').style.display = 'none';
+  document.getElementById('lead-copy').style.display = 'none';
+  try {
+    const r = await fetch(API + '/api/ai/analyze-lead', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data) });
+    const d = await r.json();
+    showLoading('lead-loading', false);
+    document.getElementById('lead-output').textContent = d.message;
+    document.getElementById('lead-output').style.display = 'block';
+    document.getElementById('lead-copy').style.display = 'inline-block';
+  } catch(e) { showLoading('lead-loading', false); alert('حصل خطأ — تأكد من تشغيل السيرفر'); }
+}
+
+async function generateContentPlan() {
+  const data = { client:document.getElementById('cp-client').value, industry:document.getElementById('cp-industry').value, platforms:document.getElementById('cp-platforms').value, month:document.getElementById('cp-month').value };
+  if (!data.client) return alert('ادخل اسم العميل');
+  const btn = event.target;
+  btn.textContent = '⏳ جاري التوليد...'; btn.disabled = true;
+  try {
+    const r = await fetch(API + '/api/ai/content-plan', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data) });
+    const d = await r.json();
+    showOutput('cp-output', 'cp-copy', d.plan);
+  } catch(e) { alert('خطأ في الاتصال'); }
+  btn.textContent = '🤖 توليد الخطة'; btn.disabled = false;
+}
+
+async function generateCaption() {
+  const data = { client:document.getElementById('cap-client').value, industry:document.getElementById('cap-client').value, type:document.getElementById('cap-type').value, topic:document.getElementById('cap-topic').value, platform:document.getElementById('cap-platform').value };
+  if (!data.topic) return alert('ادخل موضوع المنشور');
+  const btn = event.target;
+  btn.textContent = '⏳ جاري التوليد...'; btn.disabled = true;
+  try {
+    const r = await fetch(API + '/api/ai/generate-caption', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data) });
+    const d = await r.json();
+    showOutput('cap-output', 'cap-copy', d.caption);
+  } catch(e) { alert('خطأ في الاتصال'); }
+  btn.textContent = '🤖 توليد الكابشن'; btn.disabled = false;
+}
+
+async function generateReport() {
+  const data = { client:document.getElementById('rp-client').value, month:document.getElementById('rp-month').value, reach:document.getElementById('rp-reach').value, engagement:document.getElementById('rp-engagement').value, followers:document.getElementById('rp-followers').value, leads:document.getElementById('rp-leads').value, posts:20 };
+  if (!data.client) return alert('ادخل اسم العميل');
+  const btn = event.target;
+  btn.textContent = '⏳ جاري التوليد...'; btn.disabled = true;
+  try {
+    const r = await fetch(API + '/api/ai/generate-report', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data) });
+    const d = await r.json();
+    showOutput('rp-output', 'rp-copy', d.report);
+  } catch(e) { alert('خطأ في الاتصال'); }
+  btn.textContent = '🤖 توليد التقرير'; btn.disabled = false;
+}
+
+async function generateProposal() {
+  const data = { client:document.getElementById('pr-client').value, company:document.getElementById('pr-company').value, industry:document.getElementById('pr-industry').value, problems:document.getElementById('pr-problems').value, service:document.getElementById('pr-service').value };
+  if (!data.client || !data.company) return alert('ادخل بيانات العميل');
+  const btn = event.target;
+  btn.textContent = '⏳ جاري التوليد...'; btn.disabled = true;
+  try {
+    const r = await fetch(API + '/api/ai/generate-proposal', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data) });
+    const d = await r.json();
+    showOutput('pr-output', 'pr-copy', d.proposal);
+  } catch(e) { alert('خطأ في الاتصال'); }
+  btn.textContent = '🤖 توليد العرض'; btn.disabled = false;
+}
+
+// ── Chat ──────────────────────────────────────
+async function sendChat() {
+  const input = document.getElementById('chat-input');
+  const msg = input.value.trim();
+  if (!msg) return;
+  input.value = '';
+  const msgs = document.getElementById('chat-messages');
+  msgs.innerHTML += `<div class="msg msg-user">${msg}</div>`;
+  msgs.innerHTML += `<div class="msg msg-ai" id="typing">⏳ AI يفكر...</div>`;
+  msgs.scrollTop = msgs.scrollHeight;
+  try {
+    const r = await fetch(API + '/api/ai/chat', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ message:msg }) });
+    const d = await r.json();
+    document.getElementById('typing').textContent = d.response;
+    document.getElementById('typing').removeAttribute('id');
+  } catch(e) {
+    document.getElementById('typing').textContent = 'حصل خطأ — تأكد من تشغيل السيرفر';
+    document.getElementById('typing').removeAttribute('id');
+  }
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+// ── Init ──────────────────────────────────────
+loadStats();
+</script>
+</body>
+</html>
